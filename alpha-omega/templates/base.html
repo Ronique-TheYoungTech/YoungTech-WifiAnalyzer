@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Alpha &amp; Omega{% endblock %} — Christian Streaming</title>
+  <meta name="description" content="Alpha &amp; Omega — Stream sermons, worship, Bible studies, and more. Rooted in the Word, built for the Kingdom." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- App CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+  <!-- ── Navigation ──────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="nav-container">
+
+      <!-- Logo -->
+      <a href="{{ url_for('index') }}" class="nav-logo">
+        <span class="logo-alpha">α</span>
+        <span class="logo-text">Alpha &amp; Omega</span>
+        <span class="logo-omega">Ω</span>
+      </a>
+
+      <!-- Search Bar -->
+      <form class="nav-search" action="{{ url_for('search') }}" method="get">
+        <input type="text" name="q" placeholder="Search sermons, worship, Bible studies…"
+               value="{{ request.args.get('q', '') }}" />
+        <button type="submit"><i class="fas fa-search"></i></button>
+      </form>
+
+      <!-- Nav Links -->
+      <div class="nav-links">
+        <a href="{{ url_for('index') }}"><i class="fas fa-home"></i> Home</a>
+        <a href="{{ url_for('upload') }}"><i class="fas fa-upload"></i> Upload</a>
+        <button class="btn-watch-live"><i class="fas fa-circle live-dot"></i> Live</button>
+      </div>
+
+      <!-- Mobile Menu Toggle -->
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+
+    <!-- Category Bar -->
+    <div class="category-bar">
+      <div class="category-bar-inner">
+        <a href="{{ url_for('index') }}" class="cat-pill {% if request.endpoint == 'index' %}active{% endif %}">
+          <i class="fas fa-fire"></i> All
+        </a>
+        {% for cat in categories %}
+        <a href="{{ url_for('category', cat_id=cat.id) }}"
+           class="cat-pill {% if request.endpoint == 'category' and category is defined and category.id == cat.id %}active{% endif %}">
+          <i class="fas {{ cat.icon }}"></i> {{ cat.name }}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── Main Content ─────────────────────────────────────────────── -->
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ── Footer ──────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="logo-alpha">α</span>
+        <span class="footer-title">Alpha &amp; Omega</span>
+        <span class="logo-omega">Ω</span>
+        <p class="footer-verse">"I am the Alpha and the Omega, the First and the Last, the Beginning and the End." — Revelation 22:13</p>
+      </div>
+      <div class="footer-links">
+        <div>
+          <h4>Explore</h4>
+          {% for cat in categories %}
+          <a href="{{ url_for('category', cat_id=cat.id) }}">{{ cat.name }}</a>
+          {% endfor %}
+        </div>
+        <div>
+          <h4>Platform</h4>
+          <a href="{{ url_for('upload') }}">Upload Content</a>
+          <a href="#">About Us</a>
+          <a href="#">Community Guidelines</a>
+          <a href="#">Contact</a>
+        </div>
+        <div>
+          <h4>Follow Us</h4>
+          <div class="social-links">
+            <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+            <a href="#" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
+            <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="#" aria-label="Twitter / X"><i class="fab fa-x-twitter"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Alpha &amp; Omega Streaming. All rights reserved. Built to glorify God.</p>
+    </div>
+  </footer>
+
+  <!-- App JS -->
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

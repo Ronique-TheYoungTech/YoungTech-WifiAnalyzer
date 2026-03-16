@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}{{ video.title }}{% endblock %}
+
+{% block content %}
+<div class="video-page container">
+
+  <div class="video-layout">
+
+    <!-- ── Left: Player + Info ──────────────────────────────────── -->
+    <div class="video-main">
+
+      <!-- Player -->
+      <div class="player-wrap">
+        <video id="videoPlayer" controls preload="metadata" poster="{{ video.thumbnail }}">
+          <source src="{{ video.video_url }}" type="video/mp4" />
+          Your browser does not support HTML5 video.
+        </video>
+      </div>
+
+      <!-- Title & Actions -->
+      <div class="video-header">
+        <span class="cat-tag" style="background: var(--gold)">
+          {{ video.category | replace('-', ' ') | title }}
+        </span>
+        <h1 class="vp-title">{{ video.title }}</h1>
+
+        <div class="vp-actions-row">
+          <div class="vp-meta">
+            <span><i class="fas fa-eye"></i> {{ video.views }} views</span>
+            <span><i class="fas fa-calendar"></i> {{ video.date }}</span>
+            <span><i class="fas fa-clock"></i> {{ video.duration }}</span>
+          </div>
+          <div class="vp-actions">
+            <button class="action-btn" onclick="likeVideo('{{ video.id }}')">
+              <i class="fas fa-hands-praying"></i> Bless
+            </button>
+            <button class="action-btn" onclick="saveVideo('{{ video.id }}')">
+              <i class="fas fa-bookmark"></i> Save
+            </button>
+            <button class="action-btn" onclick="shareVideo('{{ video.id }}')">
+              <i class="fas fa-share"></i> Share
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Channel Info -->
+      {% if channel %}
+      <div class="channel-card">
+        <img src="{{ channel.avatar }}" alt="{{ channel.name }}" class="channel-avatar" />
+        <div class="channel-details">
+          <h3 class="channel-name">{{ channel.name }}</h3>
+          <p class="channel-subs"><i class="fas fa-users"></i> {{ channel.subscribers }} subscribers</p>
+          <p class="channel-desc">{{ channel.description }}</p>
+        </div>
+        <button class="btn-subscribe">Subscribe</button>
+      </div>
+      {% endif %}
+
+      <!-- Description -->
+      <div class="video-description">
+        <h3>About this video</h3>
+        <p>{{ video.description }}</p>
+        <div class="video-tags">
+          {% for tag in video.tags %}
+          <a href="{{ url_for('search') }}?q={{ tag }}" class="tag-pill"># {{ tag }}</a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Notification Banner -->
+      <div class="pray-banner">
+        <i class="fas fa-cross"></i>
+        <p>Did this video bless you? Share it and let the Word reach more people.</p>
+        <button onclick="shareVideo('{{ video.id }}')"><i class="fas fa-share-nodes"></i> Share Now</button>
+      </div>
+
+    </div><!-- /video-main -->
+
+    <!-- ── Right: Related Videos ────────────────────────────────── -->
+    <aside class="video-sidebar">
+      <h2 class="sidebar-title">More Like This</h2>
+      {% if related %}
+        {% for rv in related %}
+        <a href="{{ url_for('video', video_id=rv.id) }}" class="related-card">
+          <div class="related-thumb">
+            <img src="{{ rv.thumbnail }}" alt="{{ rv.title }}" loading="lazy" />
+            <span class="video-duration">{{ rv.duration }}</span>
+          </div>
+          <div class="related-info">
+            <p class="related-title">{{ rv.title }}</p>
+            <p class="related-channel">{{ rv.channel }}</p>
+            <p class="related-meta">{{ rv.views }} views · {{ rv.date }}</p>
+          </div>
+        </a>
+        {% endfor %}
+      {% else %}
+        <p class="no-related">No related videos yet.</p>
+      {% endif %}
+    </aside>
+
+  </div><!-- /video-layout -->
+</div>
+{% endblock %}

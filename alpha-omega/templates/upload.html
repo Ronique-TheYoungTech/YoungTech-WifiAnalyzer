@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Upload Content{% endblock %}
+
+{% block content %}
+<div class="container upload-page">
+
+  <div class="upload-header">
+    <i class="fas fa-cloud-arrow-up"></i>
+    <h1>Share Your Content</h1>
+    <p>Upload sermons, worship sessions, Bible studies, testimonies, and more.<br />
+       Let your content reach believers around the world.</p>
+  </div>
+
+  <!-- Upload Form -->
+  <div class="upload-card">
+    <form class="upload-form" id="uploadForm" enctype="multipart/form-data" onsubmit="handleUpload(event)">
+
+      <!-- Drop Zone -->
+      <div class="drop-zone" id="dropZone">
+        <i class="fas fa-file-video"></i>
+        <p class="drop-title">Drag &amp; drop your video here</p>
+        <p class="drop-sub">or</p>
+        <label class="btn-browse">
+          <i class="fas fa-folder-open"></i> Browse Files
+          <input type="file" id="videoFile" accept="video/*" hidden />
+        </label>
+        <p class="drop-hint">Supported: MP4, MOV, AVI, MKV — Max 2 GB</p>
+      </div>
+
+      <!-- File Preview -->
+      <div class="file-preview" id="filePreview" style="display:none">
+        <i class="fas fa-circle-check text-gold"></i>
+        <span id="fileName">filename.mp4</span>
+        <button type="button" onclick="clearFile()" class="btn-clear">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <!-- Details -->
+      <div class="form-grid">
+
+        <div class="form-group full">
+          <label for="title">Video Title *</label>
+          <input type="text" id="title" name="title" placeholder="e.g. The Power of the Holy Spirit — Sunday Sermon" required />
+        </div>
+
+        <div class="form-group">
+          <label for="category">Category *</label>
+          <select id="category" name="category" required>
+            <option value="" disabled selected>Select a category…</option>
+            {% for cat in categories %}
+            <option value="{{ cat.id }}">{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="channel">Channel / Church Name *</label>
+          <input type="text" id="channel" name="channel" placeholder="e.g. Grace Fellowship Church" required />
+        </div>
+
+        <div class="form-group full">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" rows="4"
+                    placeholder="Briefly describe your video — Scripture references, topic, speaker…"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="scripture">Scripture Reference</label>
+          <input type="text" id="scripture" name="scripture" placeholder="e.g. John 3:16, Romans 8" />
+        </div>
+
+        <div class="form-group">
+          <label for="tags">Tags (comma-separated)</label>
+          <input type="text" id="tags" name="tags" placeholder="e.g. grace, salvation, faith" />
+        </div>
+
+        <div class="form-group full">
+          <label for="thumbnail">Custom Thumbnail (optional)</label>
+          <input type="file" id="thumbnail" name="thumbnail" accept="image/*" class="file-input" />
+        </div>
+
+      </div><!-- /form-grid -->
+
+      <!-- Guidelines -->
+      <div class="guidelines-box">
+        <h4><i class="fas fa-shield-halved"></i> Community Guidelines</h4>
+        <ul>
+          <li>Content must be Christ-centred and doctrinally sound.</li>
+          <li>No offensive, hateful, or divisive material.</li>
+          <li>You must own or have rights to all uploaded content.</li>
+          <li>No false teaching or content that contradicts core Biblical truths.</li>
+        </ul>
+      </div>
+
+      <div class="form-check">
+        <input type="checkbox" id="agree" name="agree" required />
+        <label for="agree">I confirm this content complies with Alpha &amp; Omega's community guidelines.</label>
+      </div>
+
+      <button type="submit" class="btn-upload-submit" id="submitBtn">
+        <i class="fas fa-cloud-arrow-up"></i> Publish Video
+      </button>
+
+    </form>
+  </div><!-- /upload-card -->
+
+  <!-- Progress (hidden until upload starts) -->
+  <div class="upload-progress" id="uploadProgress" style="display:none">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <p id="progressText">Uploading…</p>
+  </div>
+
+  <!-- Success State -->
+  <div class="upload-success" id="uploadSuccess" style="display:none">
+    <i class="fas fa-circle-check"></i>
+    <h2>Your video has been submitted!</h2>
+    <p>It will be reviewed and published within 24 hours.</p>
+    <div class="success-actions">
+      <a href="{{ url_for('index') }}" class="btn-primary">Back to Home</a>
+      <button onclick="resetUpload()" class="btn-secondary">Upload Another</button>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+
+{% block content %}
+<div class="container search-page">
+
+  <!-- Search Header -->
+  <div class="search-header">
+    <form class="search-form-large" action="{{ url_for('search') }}" method="get">
+      <input type="text" name="q" value="{{ query }}"
+             placeholder="Search sermons, worship, Bible studies…" autofocus />
+      <button type="submit"><i class="fas fa-search"></i> Search</button>
+    </form>
+  </div>
+
+  {% if query %}
+    <p class="search-summary">
+      {% if results %}
+        <strong>{{ results | length }}</strong> result{{ 's' if results | length != 1 }} for
+        "<em>{{ query }}</em>"
+      {% else %}
+        No results found for "<em>{{ query }}</em>"
+      {% endif %}
+    </p>
+  {% endif %}
+
+  {% if results %}
+  <div class="video-grid">
+    {% for video in results %}
+    <a href="{{ url_for('video', video_id=video.id) }}" class="video-card">
+      <div class="video-thumb">
+        <img src="{{ video.thumbnail }}" alt="{{ video.title }}" loading="lazy" />
+        <span class="video-duration">{{ video.duration }}</span>
+        <div class="video-play-overlay"><i class="fas fa-play"></i></div>
+      </div>
+      <div class="video-info">
+        <h3 class="video-title">{{ video.title }}</h3>
+        <p class="video-channel">{{ video.channel }}</p>
+        <div class="video-meta">
+          <span><i class="fas fa-eye"></i> {{ video.views }}</span>
+          <span>{{ video.date }}</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+  {% elif query %}
+  <!-- No results -->
+  <div class="empty-state">
+    <i class="fas fa-search"></i>
+    <h2>No results found</h2>
+    <p>Try a different search term or browse by category below.</p>
+    <div class="no-result-cats">
+      {% for cat in categories %}
+      <a href="{{ url_for('category', cat_id=cat.id) }}" class="cat-pill">
+        <i class="fas {{ cat.icon }}"></i> {{ cat.name }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% else %}
+  <!-- Landing state -->
+  <div class="search-landing">
+    <i class="fas fa-magnifying-glass-plus"></i>
+    <h2>What are you looking for?</h2>
+    <p>Search by sermon title, pastor name, Bible topic, or keyword.</p>
+    <div class="popular-searches">
+      <span>Popular:</span>
+      {% for term in ["grace", "worship", "prayer", "revelation", "testimony"] %}
+      <a href="{{ url_for('search') }}?q={{ term }}" class="tag-pill">{{ term }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
